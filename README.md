@@ -1,34 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GT Events
 
-## Getting Started
+Website for GT Events (GALLO / THÚR). The interface is in Slovak.
 
-First, run the development server:
+Stack: Next.js App Router, TypeScript, Tailwind CSS v4.
+
+## Requirements
+
+- Node.js 20 or newer
+- npm
+
+## Start locally
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-## Learn More
+- `npm run dev` — development server
+- `npm run lint` — ESLint
+- `npm run build` — production build
+- `npm run start` — serve the production build
 
-To learn more about Next.js, take a look at the following resources:
+## Environment
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+See [`.env.example`](.env.example). Never commit `.env.local`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Variable | Purpose |
+| --- | --- |
+| `SITE_URL` | Canonical origin (no trailing slash). Optional on Vercel — falls back to the deployment host. |
+| `INQUIRY_DELIVERY_PROVIDER` | `none` (default), `console` (accept + log), or `resend` |
+| `RESEND_API_KEY` | Resend API key (server only) |
+| `INQUIRY_TO_EMAIL` | Inbox for inquiries |
+| `INQUIRY_FROM_EMAIL` | Verified Resend sender |
 
-## Deploy on Vercel
+### Local inquiry test
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Set `INQUIRY_DELIVERY_PROVIDER=console` in `.env.local`.
+2. Submit a valid form on `/kontakt` — success only after the server accepts; payload is logged in the terminal.
+3. With `none`, the form validates but reports that delivery is not configured.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Spam controls: honeypot, minimum fill time, per-IP rate limit (in-memory; weak on multi-instance serverless).
+
+## Deploy (Vercel preview)
+
+Intended for sharing a working preview (e.g. with a colleague).
+
+1. Push this repo to GitHub.
+2. Import the project in [Vercel](https://vercel.com/new) (Framework Preset: Next.js).
+3. Environment variables (Project → Settings → Environment Variables), at least for Preview:
+   - `INQUIRY_DELIVERY_PROVIDER` = `console` (demo) or `none`
+   - Optional later: `SITE_URL` = your custom domain
+   - For real mail: `resend` + `RESEND_API_KEY` / `INQUIRY_TO_EMAIL` / `INQUIRY_FROM_EMAIL`
+4. Deploy. Open the `*.vercel.app` URL.
+
+Production tips:
+
+- Set `SITE_URL` to the final HTTPS origin before relying on sitemap/canonicals for SEO.
+- Do not use `console` delivery in a public production launch if you expect real inquiries.
+- Privacy policy text is still a placeholder (`Doplníme`) — fine for internal preview, not for a legal go-live.
+
+## Content notes
+
+- **Referencie** and **Technika** still include labeled layout samples (not real client jobs / inventory). Notices are shown in the UI; sample reference details are excluded from the sitemap until `status: "published"`.
+- **Moderátori** (`/moderatori`) is enabled with a public profile for Tomáš Thúr. It is not in the five-item main menu; entry points are footer-free (minimal footer), home/services/about links, and the inquiry form when Moderovanie is selected.
+- Contact email/phone in the site config are still `null` → UI shows `Doplníme`.
+
+## Main routes
+
+| Path | Page |
+| --- | --- |
+| `/` | Domov |
+| `/o-nas` | O nás |
+| `/sluzby` | Služby |
+| `/technika` | Technika |
+| `/moderatori` | Moderátori |
+| `/kontakt` | Kontakt / dopyt |
+| `/referencie` | Referencie (samples) |
+
+Inquiry prefills: `/kontakt?moderator=<slug>`, `/kontakt?sluzba=<ozvucenie|osvetlenie|moderovanie|produkcia|ine>`.
